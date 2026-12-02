@@ -1,0 +1,14 @@
+{
+  "name": "bboyleonp666",
+  "owner": {
+    "name": "bboyleonp666"
+  },
+  "description": "bboyleonp666's personal Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "playbook",
+      "source": "./plugins/playbook",
+      "description": "Po-Yuan's playbook: open it with /playbook:open to route a task to its playbook, plus the principle-* policies and personal review, PR, RCA, and spec skills."
+    }
+  ]
+}

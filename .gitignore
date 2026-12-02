@@ -1,0 +1,7 @@
+node_modules/
+.in_use
+*-install-key
+.DS_Store
+
+# Workplace-specific settings, read by the skill next to them. Never commit.
+plugins/*/skills/*/local.md
