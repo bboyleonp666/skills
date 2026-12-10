@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Import the kept pstack skills into the playbook plugin, renamed to playbook's names.
+"""Import the kept pstack skills into the legacy archive, renamed to playbook's names.
 
 Re-runnable: it deletes only the folders it imported last time (listed in
 IMPORT_MANIFEST) and copies them again. Skills that did not come from pstack are
 never touched. Script code under skills/open/scripts is copied verbatim; only
 markdown is renamed, so test names such as "upstack" stay intact.
 
-Usage: python3 tools/import_pstack.py [path/to/pstack/<version>]
+Usage: python3 legacy/tools/import_pstack.py [path/to/pstack/<version>]
 """
 import glob
 import json
@@ -15,9 +15,8 @@ import re
 import shutil
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(REPO, "plugins", "playbook")
-IMPORT_MANIFEST = os.path.join(PLUGIN, "pstack-import.json")
+ARCHIVE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMPORT_MANIFEST = os.path.join(ARCHIVE, "pstack-import.json")
 
 USED = [
     "tdd", "unslop", "technical-writing", "interrogate", "how", "no-comments",
@@ -91,7 +90,7 @@ def main():
     if os.path.exists(IMPORT_MANIFEST):
         with open(IMPORT_MANIFEST) as f:
             for rel in json.load(f)["paths"]:
-                path = os.path.join(PLUGIN, rel)
+                path = os.path.join(ARCHIVE, rel)
                 if os.path.isdir(path):
                     shutil.rmtree(path)
                 elif os.path.exists(path):
@@ -100,26 +99,26 @@ def main():
     written = []
     for name in keep:
         rel = os.path.join("skills", DIR_RENAMES.get(name, name))
-        copy_tree(os.path.join(src, "skills", name), os.path.join(PLUGIN, rel))
+        copy_tree(os.path.join(src, "skills", name), os.path.join(ARCHIVE, rel))
         written.append(rel)
     for old, new in AGENT_RENAMES.items():
         rel = os.path.join("agents", new)
-        os.makedirs(os.path.join(PLUGIN, "agents"), exist_ok=True)
+        os.makedirs(os.path.join(ARCHIVE, "agents"), exist_ok=True)
         with open(os.path.join(src, "agents", old), encoding="utf-8") as f:
             body = f.read()
-        with open(os.path.join(PLUGIN, rel), "w", encoding="utf-8") as f:
+        with open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8") as f:
             f.write(rename_text(body))
         written.append(rel)
     rel = os.path.join("docs", "harness", "claude-code.md")
-    os.makedirs(os.path.dirname(os.path.join(PLUGIN, rel)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.join(ARCHIVE, rel)), exist_ok=True)
     with open(os.path.join(src, rel), encoding="utf-8") as f:
         body = f.read()
-    with open(os.path.join(PLUGIN, rel), "w", encoding="utf-8") as f:
+    with open(os.path.join(ARCHIVE, rel), "w", encoding="utf-8") as f:
         f.write(rename_text(body))
     written.append(rel)
     rel = os.path.join("licenses", "pstack-LICENSE")
-    os.makedirs(os.path.join(PLUGIN, "licenses"), exist_ok=True)
-    shutil.copy2(os.path.join(src, "LICENSE"), os.path.join(PLUGIN, rel))
+    os.makedirs(os.path.join(ARCHIVE, "licenses"), exist_ok=True)
+    shutil.copy2(os.path.join(src, "LICENSE"), os.path.join(ARCHIVE, rel))
     written.append(rel)
 
     with open(os.path.join(src, ".claude-plugin", "plugin.json")) as f:

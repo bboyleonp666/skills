@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the playbook plugin for broken skill folders and dangling references.
 
-Exits non-zero on any finding. Run after import_pstack.py or after editing a skill.
+Exits non-zero on any finding. Run after editing a skill.
 """
 import os
 import re
@@ -34,7 +34,7 @@ def frontmatter(path):
 
 def main():
     findings = []
-    present = set(os.listdir(SKILLS))
+    present = set(os.listdir(SKILLS)) if os.path.exists(SKILLS) else set()
     for name in sorted(present):
         skill_md = os.path.join(SKILLS, name, "SKILL.md")
         if not os.path.isfile(skill_md):

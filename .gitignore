@@ -5,3 +5,4 @@ node_modules/
 
 # Workplace-specific settings, read by the skill next to them. Never commit.
 plugins/*/skills/*/local.md
+legacy/skills/*/local.md
