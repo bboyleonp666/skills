@@ -46,6 +46,18 @@ def main():
         if not fm.get("description"):
             findings.append(f"{name}: no description")
 
+    principles = sorted(n for n in present if n.startswith("principle-"))
+    index = os.path.join(SKILLS, "principles", "SKILL.md")
+    if principles and not os.path.isfile(index):
+        findings.append("principles/SKILL.md: missing, but principle-* skills exist")
+    elif principles:
+        with open(index, encoding="utf-8") as f:
+            text = re.sub(r"<!--.*?-->", "", f.read(), flags=re.S)
+        listed = set(re.findall(r"^- \[[^\]]+\]\(\.\./(principle-[a-z0-9-]+)/SKILL\.md\)", text, re.M))
+        for name in principles:
+            if name not in listed:
+                findings.append(f"principles/SKILL.md: does not list {name}")
+
     for root, dirs, files in os.walk(PLUGIN):
         dirs[:] = [d for d in dirs if d not in {"node_modules", "licenses"}]
         for fname in files:

@@ -9,6 +9,8 @@ The previous skills, playbooks, and agents are archived in [`legacy/`](legacy/).
 | Skill | What it does |
 | --- | --- |
 | [`review-pr`](plugins/playbook/skills/review-pr/SKILL.md) | Reviews one GitHub PR, skips findings already raised, and shows inline drafts before posting. |
+| [`principles`](plugins/playbook/skills/principles/SKILL.md) | Lists every `principle-*` policy and when it applies. It tells the agent to read the matching principles before it plans, debugs, or reviews. |
+| `principle-*` | One policy each. The ones listed in `pstack-principles.json` come from pstack. The rest are your own. |
 
 ## Install
 
@@ -39,13 +41,33 @@ ln -s ~/personal/skills/plugins/playbook/skills/review-pr ~/.claude/skills/revie
 
 Use either the Claude Code plugin or the standalone Claude Code link. Point the links at your own checkout and move aside any older `review-pr` install before linking.
 
+### Use the principles
+
+Run `/playbook:principles`, or let the agent load it from its description. Each `principle-*` skill sets `disable-model-invocation: true`, so the agent reaches a principle through the index. You can also open one with `/playbook:principle-<title>`.
+
+To add your own principle:
+
+1. Create `plugins/playbook/skills/principle-<title>/SKILL.md` with `name`, a `description` that starts with "Apply when", and `disable-model-invocation: true`.
+2. Add one line for it in `plugins/playbook/skills/principles/SKILL.md`.
+3. Run `python3 tools/check_playbook.py`. It fails when the index misses a principle or links to one that does not exist.
+
+The next import overwrites your edits to a pstack principle. To change one, write your own principle that says what differs, and list it next to the original.
+
+For Codex, link the index and every principle into your user skills folder. Codex ignores `disable-model-invocation`, so it lists every principle as a skill.
+
+```sh
+mkdir -p ~/.agents/skills
+for d in ~/personal/skills/plugins/playbook/skills/principle*; do ln -s "$d" ~/.agents/skills/; done
+```
+
 ## Workplace settings
 
 This repo is public. Keep workplace-specific settings in an ignored `local.md` next to the relevant `SKILL.md`.
 
 ## Maintain
 
-- `python3 tools/check_playbook.py` checks the active plugin for malformed skills and broken references.
+- `python3 tools/check_playbook.py` checks the active plugin for malformed skills, broken references, and principles missing from the index.
+- `python3 tools/import_principles.py [pstack-dir]` refreshes the pstack principles from the given pstack folder, or from the newest pstack in the plugin cache. It rewrites only the `SKILL.md` files of the principles listed in `plugins/playbook/pstack-principles.json`. Run the check afterward, because a new pstack principle needs a line in the index.
 - `claude plugin validate .` checks the marketplace and plugin manifests.
 
 Attribution is in the [plugin notices](plugins/playbook/NOTICE.md) and [archive notices](legacy/NOTICE.md).
