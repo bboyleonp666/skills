@@ -3,8 +3,8 @@
 
 Re-runnable: it deletes only the folders it imported last time (listed in
 IMPORT_MANIFEST) and copies them again. Skills that did not come from pstack are
-never touched. Script code under skills/open/scripts is copied verbatim; only
-markdown is renamed, so test names such as "upstack" stay intact.
+never touched. The principles live in the active plugin. Script code under
+skills/open/scripts is copied verbatim.
 
 Usage: python3 legacy/tools/import_pstack.py [path/to/pstack/<version>]
 """
@@ -23,9 +23,9 @@ USED = [
     "architect", "bro", "arena", "figure-it-out", "setup-pstack",
     "show-me-your-work", "why", "in-your-own-words", "sharpen", "swarm",
 ]
-# Never used, kept because a kept playbook, principle, or skill points at them.
+# Companion skills kept for later review.
 REQUIRED_BY_WORKFLOW = [
-    "benchmark-checklist", "ketchup", "reflect", "statechart", "typescript-best-practices",
+    "ketchup", "reflect", "statechart",
     "create-verification-skill", "maintain-verification-skill",
     "create-formal-verification-skill", "maintain-formal-verification-skill",
 ]
@@ -44,8 +44,19 @@ TEXT_RULES = [
     (r"\bPoteto\b", "Playbook"),
     (r"/pstack:", "/playbook:"),
     (r"(?<![/\w-])pstack(?![\w-])", "playbook"),
+    (r"its inline Principles index", "the principles index it links to"),
 ]
 SKIP_PARTS = {"node_modules", ".in_use"}
+PRINCIPLES_SECTION = (
+    "## Principles\n\n"
+    "Read the [playbook principles index]"
+    "(../../../plugins/playbook/skills/principles/SKILL.md). "
+    "When a workflow names a principle, read the skill linked from that index.\n\n"
+    "The plugin also holds the [benchmark checklist]"
+    "(../../../plugins/playbook/skills/benchmark-checklist/SKILL.md) and "
+    "[TypeScript best practices]"
+    "(../../../plugins/playbook/skills/typescript-best-practices/SKILL.md).\n\n"
+)
 
 
 def newest_pstack():
@@ -72,9 +83,11 @@ def copy_tree(src, dst):
             s, d = os.path.join(root, name), os.path.join(dst, rel, name)
             if name.endswith(".md"):
                 with open(s, encoding="utf-8") as f:
-                    body = f.read()
+                    body = rename_text(f.read())
+                if os.path.relpath(d, ARCHIVE) == "skills/open/SKILL.md":
+                    body = re.sub(r"^## Principles\n.*?(?=^## |\Z)", PRINCIPLES_SECTION, body, flags=re.M | re.S)
                 with open(d, "w", encoding="utf-8") as f:
-                    f.write(rename_text(body))
+                    f.write(body)
             else:
                 shutil.copy2(s, d)
 
@@ -82,7 +95,7 @@ def copy_tree(src, dst):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else newest_pstack()
     names = sorted(os.listdir(os.path.join(src, "skills")))
-    keep = ["poteto-mode"] + [n for n in names if n.startswith("principle-")] + USED + REQUIRED_BY_WORKFLOW
+    keep = ["poteto-mode"] + USED + REQUIRED_BY_WORKFLOW
     missing = [k for k in keep if k not in names]
     if missing:
         sys.exit(f"missing in {src}: {missing}")
