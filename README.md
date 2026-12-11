@@ -4,7 +4,7 @@ Personal Claude Code plugins. The only plugin so far is **playbook**.
 
 ## playbook
 
-The previous skills, playbooks, and agents are archived in [`legacy/`](legacy/). Rebuilt skills live in `plugins/playbook/skills/`.
+Skills, playbooks, and agents still awaiting review are archived in [`legacy/`](legacy/). Rebuilt skills live in `plugins/playbook/skills/`.
 
 | Skill | What it does |
 | --- | --- |
