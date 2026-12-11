@@ -22,7 +22,7 @@ Each entry links a principle and says when it applies. Pick every principle whos
 
 **Architecture**
 
-- [Model the Domain](../principle-model-the-domain/SKILL.md). Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure instead of scattered conditionals.
+- [Model the Domain](../principle-model-the-domain/SKILL.md). Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
 - [Boundary Discipline](../principle-boundary-discipline/SKILL.md). Wiring validation, error handling, or framework adapters. Guards at system boundaries, trust internal types, keep business logic pure.
 - [Type System Discipline](../principle-type-system-discipline/SKILL.md). Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
 - [Make Operations Idempotent](../principle-make-operations-idempotent/SKILL.md). Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
@@ -32,10 +32,10 @@ Each entry links a principle and says when it applies. Pick every principle whos
 **Verification**
 
 - [Prove It Works](../principle-prove-it-works/SKILL.md). After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
-- [Fix Root Causes](../principle-fix-root-causes/SKILL.md). Debugging. Trace each symptom back to the first place the system went wrong and fix it there.
-- [Sequence Work into Verifiable Units](../principle-sequence-verifiable-units/SKILL.md). Multi-step work and how you stack commits and PRs. Small units that each end in a check, verified before the next.
-- [Test Behavior, Not Implementation](../principle-test-behavior-not-implementation/SKILL.md). Writing, changing, or keeping a test. Assert what the code's users can observe.
-- [Explain the Number](../principle-explain-the-number/SKILL.md). Before you measure, and before you trust, report, or act on a measured number. Find what limits it and what else it could be measuring.
+- [Fix Root Causes](../principle-fix-root-causes/SKILL.md). Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
+- [Sequence Work into Verifiable Units](../principle-sequence-verifiable-units/SKILL.md). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- [Test Behavior, Not Implementation](../principle-test-behavior-not-implementation/SKILL.md). Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
+- [Explain the Number](../principle-explain-the-number/SKILL.md). Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
 
 **Delegation**
 

@@ -51,13 +51,15 @@ To add your own principle:
 2. Add one line for it in `plugins/playbook/skills/principles/SKILL.md`.
 3. Run `python3 tools/check_playbook.py`. It fails when the index misses a principle or links to one that does not exist.
 
-The next import overwrites your edits to a pstack principle. To change one, write your own principle that says what differs, and list it next to the original.
+The pstack principles are verbatim copies of the recorded upstream version. For guidance of your own, add a personal principle alongside the original.
 
 For Codex, link the index and every principle into your user skills folder. Codex ignores `disable-model-invocation`, so it lists every principle as a skill.
 
 ```sh
 mkdir -p ~/.agents/skills
-for d in ~/personal/skills/plugins/playbook/skills/principle*; do ln -s "$d" ~/.agents/skills/; done
+for d in ~/personal/skills/plugins/playbook/skills/{principle*,benchmark-checklist,typescript-best-practices}; do
+  ln -s "$d" ~/.agents/skills/
+done
 ```
 
 ## Workplace settings
@@ -67,7 +69,7 @@ This repo is public. Keep workplace-specific settings in an ignored `local.md` n
 ## Maintain
 
 - `python3 tools/check_playbook.py` checks the active plugin for malformed skills, broken references, and principles missing from the index.
-- `python3 tools/import_principles.py [pstack-dir]` refreshes the pstack principles from the given pstack folder, or from the newest pstack in the plugin cache. It rewrites only the `SKILL.md` files of the principles listed in `plugins/playbook/pstack-principles.json`. Run the check afterward, because a new pstack principle needs a line in the index.
+- `python3 tools/import_principles.py [pstack-dir]` refreshes the pstack principles and their supporting files from the given pstack folder, or from the newest pstack in the plugin cache. The manifest lists the imported files and source version. Run the check afterward, because a new pstack principle needs a line in the index.
 - `claude plugin validate .` checks the marketplace and plugin manifests.
 
 Attribution is in the [plugin notices](plugins/playbook/NOTICE.md) and [archive notices](legacy/NOTICE.md).

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Import pstack's principle-* skills into the playbook plugin.
 
-Re-runnable. It reads and edits every source file before it writes anything. It then rewrites
-only the SKILL.md of each principle listed in plugins/playbook/pstack-principles.json, so your own
-principles and any other file next to a SKILL.md stay untouched. A pstack principle whose name
-matches one of yours is skipped with a warning.
+Reads all upstream files before writing. Copies the principles and their supporting files
+byte for byte. The manifest records the upstream version and the files this importer owns.
+A pstack principle whose name matches one of yours is skipped with a warning.
 
 Usage: python3 tools/import_principles.py [path/to/pstack/<version>]
 """
@@ -13,17 +12,19 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(REPO, "plugins", "playbook")
-SKILLS = os.path.join(PLUGIN, "skills")
-MANIFEST = os.path.join(PLUGIN, "pstack-principles.json")
+REPO = Path(__file__).resolve().parent.parent
+PLUGIN = REPO / "plugins/playbook"
+SKILLS = PLUGIN / "skills"
+MANIFEST = PLUGIN / "pstack-principles.json"
 
-EDITS = [
-    (re.compile(r"^In Claude Code, read \[the Claude Code adapter\].*\n\n", re.M), ""),
-    (re.compile(r"For a performance number, run the \[benchmark-checklist\]\(\.\./benchmark-checklist/SKILL\.md\) skill\. "), ""),
-    (re.compile(r"\n\nFor TypeScript syntax, see the \*\*typescript-best-practices\*\* skill\.\n"), "\n"),
-]
+SUPPORTING_FILES = (
+    "docs/harness/claude-code.md",
+    "skills/benchmark-checklist/SKILL.md",
+    "skills/typescript-best-practices/SKILL.md",
+    "skills/typescript-best-practices/references/patterns.md",
+)
 
 
 def version_key(path):
@@ -38,51 +39,56 @@ def newest_pstack():
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else newest_pstack()
-    root = os.path.join(src, "skills")
-    texts = {}
-    for name in sorted(n for n in os.listdir(root) if n.startswith("principle-")):
-        with open(os.path.join(root, name, "SKILL.md"), encoding="utf-8") as f:
-            text = f.read()
-        for pattern, repl in EDITS:
-            text = pattern.sub(repl, text)
-        texts[name] = text
-    if not texts:
+    src = Path(sys.argv[1] if len(sys.argv) > 1 else newest_pstack())
+    root = src / "skills"
+    principles = {
+        folder.name: (folder / "SKILL.md").read_bytes()
+        for folder in sorted(root.glob("principle-*"))
+    }
+    if not principles:
         sys.exit(f"no principle-* skills in {root}")
-    with open(os.path.join(src, "LICENSE"), encoding="utf-8") as f:
-        license_text = f.read()
-    with open(os.path.join(src, ".claude-plugin", "plugin.json")) as f:
+    support = {path: (src / path).read_bytes() for path in SUPPORTING_FILES}
+    support["licenses/pstack-LICENSE"] = (src / "LICENSE").read_bytes()
+    with (src / ".claude-plugin/plugin.json").open() as f:
         version = json.load(f)["version"]
 
-    previous = []
-    if os.path.exists(MANIFEST):
-        with open(MANIFEST) as f:
-            previous = json.load(f)["principles"]
+    previous = json.loads(MANIFEST.read_text()) if MANIFEST.is_file() else {}
+    previous_principles = set(previous.get("principles", []))
+    previous_support = set(previous.get("supporting_files", []))
+    for path in SUPPORTING_FILES:
+        dst = PLUGIN / path
+        if path not in previous_support and dst.exists() and dst.read_bytes() != support[path]:
+            sys.exit(f"cannot import {path}: a local file already exists")
 
     imported = []
-    for name, text in texts.items():
-        dst = os.path.join(SKILLS, name)
-        if os.path.exists(os.path.join(dst, "SKILL.md")) and name not in previous:
+    for name, contents in principles.items():
+        dst = SKILLS / name / "SKILL.md"
+        if dst.exists() and name not in previous_principles:
             print(f"skipped {name}: you already have a principle with that name", file=sys.stderr)
             continue
-        os.makedirs(dst, exist_ok=True)
-        with open(os.path.join(dst, "SKILL.md"), "w", encoding="utf-8") as f:
-            f.write(text)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(contents)
         imported.append(name)
 
-    gone = sorted(set(previous) - set(imported))
+    gone = sorted(previous_principles - set(imported))
     for name in gone:
-        folder = os.path.join(SKILLS, name)
-        if os.path.exists(os.path.join(folder, "SKILL.md")):
-            os.remove(os.path.join(folder, "SKILL.md"))
-        if os.path.isdir(folder) and not os.listdir(folder):
-            os.rmdir(folder)
+        folder = SKILLS / name
+        (folder / "SKILL.md").unlink(missing_ok=True)
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
 
-    os.makedirs(os.path.join(PLUGIN, "licenses"), exist_ok=True)
-    with open(os.path.join(PLUGIN, "licenses", "pstack-LICENSE"), "w", encoding="utf-8") as f:
-        f.write(license_text)
-    with open(MANIFEST, "w") as f:
-        json.dump({"source": "pstack", "version": version, "principles": imported}, f, indent=2)
+    for path, contents in support.items():
+        dst = PLUGIN / path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(contents)
+
+    with MANIFEST.open("w") as f:
+        json.dump({
+            "source": "pstack",
+            "version": version,
+            "principles": imported,
+            "supporting_files": list(SUPPORTING_FILES),
+        }, f, indent=2)
         f.write("\n")
     print(f"imported {len(imported)} principles from pstack {version}" + (f"; removed {gone}" if gone else ""))
 

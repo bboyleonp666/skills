@@ -41,6 +41,8 @@ Remaining triggers:
 
 Read the [playbook principles index](../../../plugins/playbook/skills/principles/SKILL.md). When a workflow names a principle, read the skill linked from that index.
 
+The plugin also holds the [benchmark checklist](../../../plugins/playbook/skills/benchmark-checklist/SKILL.md) and [TypeScript best practices](../../../plugins/playbook/skills/typescript-best-practices/SKILL.md).
+
 ## Autonomy
 
 **Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
